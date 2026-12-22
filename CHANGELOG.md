@@ -11,6 +11,7 @@ Gradle MaryTTS Component Plugin
 
 ### Changed
 
+- Build with Gradle v8.14.9
 - [all changes since v0.3.3]
 
 [v0.3.3] - 2025-01-26
