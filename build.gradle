@@ -1,6 +1,7 @@
 plugins {
     id 'com.gradle.plugin-publish' version '2.2.1'
     id 'groovy'
+    id 'jvm-test-suite'
     id 'jacoco'
     id 'signing'
 }
@@ -44,23 +45,31 @@ java {
     }
 }
 
-test {
-    useTestNG()
-    systemProperty 'java.io.tmpdir', temporaryDir
-    failFast = true
-    testLogging {
-        events 'passed', 'failed', 'skipped'
-        exceptionFormat = 'full'
-        info {
-            showStandardStreams = true
+testing {
+    suites {
+        test {
+            useTestNG(libs.versions.testng)
+            targets.configureEach {
+                testTask.configure {
+                    systemProperty 'java.io.tmpdir', temporaryDir
+                    failFast = true
+                    testLogging {
+                        events 'passed', 'failed', 'skipped'
+                        exceptionFormat = 'full'
+                        info {
+                            showStandardStreams = true
+                        }
+                    }
+                    finalizedBy jacocoTestReport
+                    jacoco {
+                        excludes = [
+                                'de.dfki.mary.ComponentPlugin',
+                                'de.dfki.mary.tasks.*'
+                        ]
+                    }
+                }
+            }
         }
-    }
-    finalizedBy jacocoTestReport
-    jacoco {
-        excludes = [
-                'de.dfki.mary.ComponentPlugin',
-                'de.dfki.mary.tasks.*'
-        ]
     }
 }
 

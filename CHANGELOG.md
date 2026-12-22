@@ -16,6 +16,7 @@ Gradle MaryTTS Component Plugin
 - Upgraded GitHub Actions
 - Upgraded dependencies
 - Upgraded plugins
+- Switched to JVM Test Suite plugin
 - [all changes since v0.3.3]
 
 [v0.3.3] - 2025-01-26
