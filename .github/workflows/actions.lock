@@ -5,7 +5,7 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/main.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-java@v3.13.0'
+        - 'actions/setup-java@v6.3.0'
         - 'gradle/gradle-build-action@v2.9.0'
 dependencies:
     'actions/checkout@v7.0.1':
@@ -13,9 +13,9 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/setup-java@v3.13.0':
-        ref: 'v3.13.0'
-        commit: 'sha1-0ab4596768b603586c0de567f2430c30f5b0d2b0'
+    'actions/setup-java@v6.3.0':
+        ref: 'v6.3.0'
+        commit: 'sha1-d1374f8ac74474200d16ef8ecee22c7ae7a51880'
         owner_id: 44036562
         repo_id: 196057608
     'gradle/gradle-build-action@v2.9.0':
