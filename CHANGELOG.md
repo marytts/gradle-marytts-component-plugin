@@ -15,6 +15,7 @@ Gradle MaryTTS Component Plugin
 - Build with Gradle v8.14.9
 - Upgraded GitHub Actions
 - Upgraded dependencies
+- Upgraded plugins
 - [all changes since v0.3.3]
 
 [v0.3.3] - 2025-01-26
