@@ -4,6 +4,10 @@ Gradle MaryTTS Component Plugin
 [Unreleased]
 ------------
 
+### Added
+
+- Dependency verification
+
 ### Changed
 
 - [all changes since v0.3.3]
