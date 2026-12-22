@@ -10,6 +10,10 @@ Gradle MaryTTS Component Plugin
 - Dependency verification
 - Dependency version locking
 
+### Removed
+
+- Building under Java 8 and 11
+
 ### Changed
 
 - Build with Gradle v8.14.9
