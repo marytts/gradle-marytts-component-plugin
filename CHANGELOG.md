@@ -6,6 +6,7 @@ Gradle MaryTTS Component Plugin
 
 ### Added
 
+- Actions dependency locking
 - Dependency verification
 
 ### Changed
