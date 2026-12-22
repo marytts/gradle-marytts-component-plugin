@@ -12,5 +12,5 @@ org.ow2.asm:asm-tree:9.8=jacocoAnt
 org.ow2.asm:asm:9.8=jacocoAnt
 org.testng:testng:7.5.1=testCompileClasspath,testRuntimeClasspath
 org.webjars:jquery:3.5.1=testRuntimeClasspath
-org.yaml:snakeyaml:2.4=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+org.yaml:snakeyaml:2.7=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 empty=annotationProcessor,testAnnotationProcessor
