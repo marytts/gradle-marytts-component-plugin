@@ -1,0 +1,7 @@
+[versions]
+snakeyaml = "2.4"
+testng = "7.5.1"
+
+[libraries]
+snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
+testng = { module = "org.testng:testng", version.ref = "testng" }

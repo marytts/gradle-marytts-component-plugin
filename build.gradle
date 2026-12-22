@@ -34,8 +34,8 @@ dependencyLocking {
 }
 
 dependencies {
-    api group: 'org.yaml', name: 'snakeyaml', version: '2.4'
-    testImplementation group: 'org.testng', name: 'testng', version: '7.5.1'
+    api libs.snakeyaml
+    testImplementation libs.testng
 }
 
 java {
