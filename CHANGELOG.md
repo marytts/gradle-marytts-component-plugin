@@ -8,6 +8,7 @@ Gradle MaryTTS Component Plugin
 
 - Actions dependency locking
 - Dependency verification
+- Dependency version locking
 
 ### Changed
 
