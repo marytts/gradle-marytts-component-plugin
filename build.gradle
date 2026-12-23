@@ -21,7 +21,7 @@ gradlePlugin {
             implementationClass = 'de.dfki.mary.ComponentPlugin'
             displayName = 'Gradle MaryTTS Component Plugin'
             description = project.description
-            tags.set(['marytts', 'text-to-speech', 'tts', 'speech synthesis'])
+            tags.set(['marytts', 'text-to-speech', 'tts', 'speech-synthesis'])
         }
     }
 }
