@@ -1,6 +1,13 @@
 Gradle MaryTTS Component Plugin
 ===============================
 
+[Unreleased]
+------------
+
+### Changed
+
+- [all changes since v0.3.4]
+
 [v0.3.4] - 2026-12-23
 ---------------------
 
@@ -130,6 +137,8 @@ Gradle MaryTTS Component Plugin
 
 Initial release
 
+[Unreleased]: https://github.com/marytts/gradle-marytts-component-plugin
+[all changes since v0.3.4]: https://github.com/marytts/gradle-marytts-component-plugin/compare/v0.3.4...HEAD
 [v0.3.4]: https://github.com/marytts/gradle-marytts-component-plugin/releases/tag/v0.3.4
 [all changes since v0.3.3]: https://github.com/marytts/gradle-marytts-component-plugin/compare/v0.3.3...v0.3.4
 [v0.3.3]: https://github.com/marytts/gradle-marytts-component-plugin/releases/tag/v0.3.3
