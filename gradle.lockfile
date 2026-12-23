@@ -1,0 +1,16 @@
+# This is a Gradle generated file for dependency locking.
+# Manual edits can break the build and are not advised.
+# This file is expected to be part of source control.
+com.beust:jcommander:1.78=testCompileClasspath,testRuntimeClasspath
+com.google.code.findbugs:jsr305:3.0.1=testCompileClasspath,testRuntimeClasspath
+org.jacoco:org.jacoco.agent:0.8.13=jacocoAgent,jacocoAnt
+org.jacoco:org.jacoco.ant:0.8.13=jacocoAnt
+org.jacoco:org.jacoco.core:0.8.13=jacocoAnt
+org.jacoco:org.jacoco.report:0.8.13=jacocoAnt
+org.ow2.asm:asm-commons:9.8=jacocoAnt
+org.ow2.asm:asm-tree:9.8=jacocoAnt
+org.ow2.asm:asm:9.8=jacocoAnt
+org.testng:testng:7.5.1=testCompileClasspath,testRuntimeClasspath
+org.webjars:jquery:3.5.1=testRuntimeClasspath
+org.yaml:snakeyaml:2.7=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+empty=annotationProcessor,testAnnotationProcessor

@@ -2,23 +2,28 @@ package de.dfki.mary.tasks
 
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.MapProperty
+import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
 
 class GenerateConfig extends DefaultTask {
+
+    @Input
+    final MapProperty<String, Object> config = project.objects.mapProperty(String, Object)
 
     @OutputFile
     final RegularFileProperty destFile = project.objects.fileProperty()
 
     @TaskAction
     void generate() {
-        destFile.get().asFile.withWriter { config ->
-            project.marytts.component.config.each { key, value ->
+        destFile.get().asFile.withWriter { writer ->
+            config.get().each { key, value ->
                 if (value instanceof List) {
-                    config.println "${key}.list = \\"
-                    config.println value.collect { "    $it" }.join(' \\\n')
+                    writer.println "${key}.list = \\"
+                    writer.println value.collect { "    $it" }.join(' \\\n')
                 } else {
-                    config.println "$key = $value"
+                    writer.println "$key = $value"
                 }
             }
         }

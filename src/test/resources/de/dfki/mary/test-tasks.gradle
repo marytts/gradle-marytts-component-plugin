@@ -45,7 +45,7 @@ task testGenerateSource {
     dependsOn generateSource
     doLast {
         def generatedFile = file("$buildDir/generatedSrc/$componentPackagePath/${componentName}Config.java")
-        assert sourceSets.main.allSource.contains(generatedFile)
+        assert java.sourceSets.main.allSource.contains(generatedFile)
         def expected = file(generatedFile.name).text
         def actual = generatedFile.text
         assert actual == expected
@@ -56,7 +56,7 @@ task testGenerateTestSource {
     dependsOn generateTestSource
     doLast {
         def generatedFile = file("$buildDir/generatedTestSrc/$componentPackagePath/${componentName}ConfigTest.groovy")
-        assert sourceSets.test.allSource.contains(generatedFile)
+        assert java.sourceSets.test.allSource.contains(generatedFile)
         def expected = file(generatedFile.name).text
         def actual = generatedFile.text
         assert actual == expected
@@ -67,7 +67,7 @@ task testGenerateIntegrationTestSource {
     dependsOn generateIntegrationTestSource
     doLast {
         def generatedFile = file("$buildDir/generatedIntegrationTestSrc/$componentPackagePath/Load${componentName}IT.groovy")
-        assert sourceSets.integrationTest.allSource.contains(generatedFile)
+        assert java.sourceSets.integrationTest.allSource.contains(generatedFile)
         def expected = file(generatedFile.name).text
         def actual = generatedFile.text
         assert actual == expected
@@ -84,27 +84,27 @@ task testGenerateConfig {
 task testProcessResources {
     dependsOn processResources
     doLast {
-        assert fileTree(sourceSets.main.output.resourcesDir).contains(file("$buildDir/resources/main/$componentPackagePath/$configFileName"))
+        assert fileTree(java.sourceSets.main.output.resourcesDir).contains(file("$buildDir/resources/main/$componentPackagePath/$configFileName"))
     }
 }
 
 task testCompileJava {
     dependsOn compileJava
     doLast {
-        assert fileTree(sourceSets.main.java.classesDirectory).contains(file("$buildDir/classes/java/main/$componentPackagePath/${componentName}Config.class"))
+        assert fileTree(java.sourceSets.main.java.classesDirectory).contains(file("$buildDir/classes/java/main/$componentPackagePath/${componentName}Config.class"))
     }
 }
 
 task testCompileTestGroovy {
     dependsOn compileTestGroovy
     doLast {
-        assert fileTree(sourceSets.test.groovy.classesDirectory).contains(file("$buildDir/classes/groovy/test/$componentPackagePath/${componentName}ConfigTest.class"))
+        assert fileTree(java.sourceSets.test.groovy.classesDirectory).contains(file("$buildDir/classes/groovy/test/$componentPackagePath/${componentName}ConfigTest.class"))
     }
 }
 
 task testCheck {
     dependsOn check
     doLast {
-        assert fileTree(testReportDir).include('**/index.html').files.size() == 3
+        assert fileTree(java.testReportDir).include('**/index.html').files.size() == 3
     }
 }

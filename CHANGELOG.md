@@ -4,8 +4,28 @@ Gradle MaryTTS Component Plugin
 [Unreleased]
 ------------
 
+### Added
+
+- Actions dependency locking
+- Dependency verification
+- Dependency version locking
+- Building under Java 21
+
+### Removed
+
+- Building under Java 8 and 11
+
+### Fixed
+
+- Gradle deprecations
+
 ### Changed
 
+- Build with Gradle v8.14.9
+- Upgraded GitHub Actions
+- Upgraded dependencies
+- Upgraded plugins
+- Switched to JVM Test Suite plugin
 - [all changes since v0.3.3]
 
 [v0.3.3] - 2025-01-26
@@ -111,7 +131,7 @@ Gradle MaryTTS Component Plugin
 Initial release
 
 [Unreleased]: https://github.com/marytts/gradle-marytts-component-plugin
-[all changes since v0.3.2]: https://github.com/marytts/gradle-marytts-component-plugin/compare/v0.3.3...HEAD
+[all changes since v0.3.3]: https://github.com/marytts/gradle-marytts-component-plugin/compare/v0.3.3...HEAD
 [v0.3.3]: https://github.com/marytts/gradle-marytts-component-plugin/releases/tag/v0.3.3
 [all changes since v0.3.2]: https://github.com/marytts/gradle-marytts-component-plugin/compare/v0.3.2...v0.3.3
 [v0.3.2]: https://github.com/marytts/gradle-marytts-component-plugin/releases/tag/v0.3.2

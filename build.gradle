@@ -1,13 +1,14 @@
 plugins {
-    id 'com.gradle.plugin-publish' version '1.2.1'
+    id 'com.gradle.plugin-publish' version '2.2.1'
     id 'groovy'
+    id 'jvm-test-suite'
     id 'jacoco'
     id 'signing'
 }
 
-group 'de.dfki.mary'
-version '0.4.0-SNAPSHOT'
-description 'Utility plugin to build MaryTTS components with Gradle'
+group = 'de.dfki.mary'
+version = '0.4.0-SNAPSHOT'
+description = 'Utility plugin to build MaryTTS components with Gradle'
 ext.isReleaseVersion = !version.endsWith('-SNAPSHOT')
 
 gradlePlugin {
@@ -29,9 +30,13 @@ repositories {
     mavenCentral()
 }
 
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 dependencies {
-    api group: 'org.yaml', name: 'snakeyaml', version: '2.2'
-    testImplementation group: 'org.testng', name: 'testng', version: '7.5.1'
+    api libs.snakeyaml
+    testImplementation libs.testng
 }
 
 java {
@@ -40,23 +45,31 @@ java {
     }
 }
 
-test {
-    useTestNG()
-    systemProperty 'java.io.tmpdir', temporaryDir
-    failFast = true
-    testLogging {
-        events 'passed', 'failed', 'skipped'
-        exceptionFormat = 'full'
-        info {
-            showStandardStreams = true
+testing {
+    suites {
+        test {
+            useTestNG(libs.versions.testng)
+            targets.configureEach {
+                testTask.configure {
+                    systemProperty 'java.io.tmpdir', temporaryDir
+                    failFast = true
+                    testLogging {
+                        events 'passed', 'failed', 'skipped'
+                        exceptionFormat = 'full'
+                        info {
+                            showStandardStreams = true
+                        }
+                    }
+                    finalizedBy jacocoTestReport
+                    jacoco {
+                        excludes = [
+                                'de.dfki.mary.ComponentPlugin',
+                                'de.dfki.mary.tasks.*'
+                        ]
+                    }
+                }
+            }
         }
-    }
-    finalizedBy jacocoTestReport
-    jacoco {
-        excludes = [
-                'de.dfki.mary.ComponentPlugin',
-                'de.dfki.mary.tasks.*'
-        ]
     }
 }
 
@@ -103,8 +116,8 @@ publishing {
     }
     repositories {
         maven {
-            name 'OSSRH'
-            url isReleaseVersion ? 'https://oss.sonatype.org/service/local/staging/deploy/maven2/'
+            name = 'OSSRH'
+            url = isReleaseVersion ? 'https://oss.sonatype.org/service/local/staging/deploy/maven2/'
                     : 'https://oss.sonatype.org/content/repositories/snapshots'
             credentials(PasswordCredentials)
         }
