@@ -30,7 +30,7 @@ class ComponentPlugin implements Plugin<Project> {
             mavenCentral()
         }
 
-        project.sourceSets {
+        project.java.sourceSets {
             integrationTest {
                 java {
                     compileClasspath += main.output + test.output
@@ -123,7 +123,7 @@ class ComponentPlugin implements Plugin<Project> {
             destFile.set project.layout.buildDirectory.file('generated.config')
         }
 
-        project.sourceSets {
+        project.java.sourceSets {
             main.java.srcDir generateSourceTask
             test.groovy.srcDir generateTestSourceTask
             integrationTest.groovy.srcDir generateIntegrationTestSourceTask
@@ -148,8 +148,8 @@ class ComponentPlugin implements Plugin<Project> {
             group = 'Verification'
             description = 'Runs the integration tests.'
             workingDir = project.buildDir
-            testClassesDirs = project.sourceSets.integrationTest.output.classesDirs
-            classpath = project.sourceSets.integrationTest.runtimeClasspath
+            testClassesDirs = project.java.sourceSets.integrationTest.output.classesDirs
+            classpath = project.java.sourceSets.integrationTest.runtimeClasspath
             systemProperty 'log4j.logger.marytts', 'INFO,stderr'
             testLogging.showStandardStreams = true
             shouldRunAfter project.tasks.named('test')
@@ -164,7 +164,7 @@ class ComponentPlugin implements Plugin<Project> {
 
         project.tasks.register('testReports', TestReport) {
             testResults.from project.tasks.withType(Test).collect { it.binaryResultsDirectory }
-            destinationDirectory = project.file("$project.testReportDir/all")
+            destinationDirectory = project.java.testReportDir.dir('all')
         }
 
         project.tasks.named('check').configure {
