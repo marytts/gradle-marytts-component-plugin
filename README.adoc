@@ -29,7 +29,7 @@ See https://plugins.gradle.org/plugin/de.dfki.mary.component
 
 == Plugin behavior
 
-To apply this plugin to a Gradle project, Gradle v6.0 or higher is recommended (although Gradle versions as low as v5.1 are compatible).
+To apply this plugin to a Gradle project, Gradle v7.4 or higher is required.
 
 This plugin, when applied to a project, configures it as follows:
 

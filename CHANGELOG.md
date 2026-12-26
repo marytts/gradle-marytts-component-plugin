@@ -4,6 +4,10 @@ Gradle MaryTTS Component Plugin
 [Unreleased]
 ------------
 
+### Removed
+
+- Support for Gradle v7.3 and older
+
 ### Fixed
 
 - Setting `marytts.version` had no effect on the `marytts-runtime` dependency

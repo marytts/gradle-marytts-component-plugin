@@ -1,9 +1,6 @@
 package de.dfki.mary
 
-import org.gradle.api.JavaVersion
 import org.gradle.testkit.runner.GradleRunner
-import org.gradle.testkit.runner.UnexpectedBuildFailure
-import org.testng.SkipException
 import org.testng.annotations.BeforeGroups
 import org.testng.annotations.DataProvider
 import org.testng.annotations.Test
@@ -46,10 +43,10 @@ class ComponentPluginFunctionalTest {
                 'HelloConfig.java', 'HelloConfigTest.groovy', 'LoadHelloIT.groovy')
     }
 
-    @BeforeGroups(groups = 'custom-legacy-gradle')
-    void setupCustomLegacyGradle() {
+    @BeforeGroups(groups = 'custom-minimum-gradle')
+    void setupCustomMinimumGradle() {
         setupCustom()
-        gradle = gradle.withGradleVersion('5.1')
+        gradle = gradle.withGradleVersion('7.4.2')
     }
 
     @DataProvider
@@ -99,15 +96,8 @@ class ComponentPluginFunctionalTest {
         runGradleWithBuildFileAndTaskAndOptionalTestTask(taskName, runTestTask)
     }
 
-    @Test(groups = 'custom-legacy-gradle', dataProvider = 'taskNames', expectedExceptions = UnexpectedBuildFailure.class)
-    void customLegacyGradleBuildTestTasks(String taskName, boolean runTestTask) {
-        try {
-            runGradleWithBuildFileAndTaskAndOptionalTestTask(taskName, runTestTask)
-        } catch (all) {
-            if (JavaVersion.current() > JavaVersion.VERSION_12)
-                throw new SkipException(all.message)
-            else
-                throw all
-        }
+    @Test(groups = 'custom-minimum-gradle', dataProvider = 'taskNames')
+    void customMinimumGradleBuildTestTasks(String taskName, boolean runTestTask) {
+        runGradleWithBuildFileAndTaskAndOptionalTestTask(taskName, runTestTask)
     }
 }
