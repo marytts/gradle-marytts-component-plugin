@@ -12,10 +12,13 @@ class ComponentPluginFunctionalTest {
 
     GradleRunner gradle
 
+    boolean configurationCache
+
     void setupGradleAndProjectDir(boolean createCustomFiles, String buildScriptResourceName, String... resourceNames) {
         def projectDir = File.createTempDir()
         new File(projectDir, 'settings.gradle').createNewFile()
         gradle = GradleRunner.create().withProjectDir(projectDir).withPluginClasspath().forwardOutput()
+        configurationCache = false
         new File(projectDir, 'build.gradle').withWriter {
             it << this.class.getResourceAsStream(buildScriptResourceName)
         }
@@ -49,6 +52,18 @@ class ComponentPluginFunctionalTest {
         gradle = gradle.withGradleVersion('7.4.2')
     }
 
+    @BeforeGroups(groups = 'default-configuration-cache')
+    void setupDefaultConfigurationCache() {
+        setupDefault()
+        configurationCache = true
+    }
+
+    @BeforeGroups(groups = 'custom-configuration-cache')
+    void setupCustomConfigurationCache() {
+        setupCustom()
+        configurationCache = true
+    }
+
     @DataProvider
     Object[][] taskNames() {
         // task name to run, and whether to chase it with a test task named "testName"
@@ -76,8 +91,15 @@ class ComponentPluginFunctionalTest {
 
     void runGradleWithBuildFileAndTaskAndOptionalTestTask(String taskName, boolean runTestTask) {
         def gradleArgs = ['--warning-mode', 'all']
+        if (configurationCache)
+            gradleArgs += '--configuration-cache'
         def result = gradle.withArguments(gradleArgs + [taskName]).build()
         assert result.task(":$taskName").outcome in [SUCCESS, UP_TO_DATE]
+        if (configurationCache) {
+            result = gradle.withArguments(gradleArgs + [taskName]).build()
+            assert result.output.contains('Reusing configuration cache.')
+            assert result.task(":$taskName").outcome in [SUCCESS, UP_TO_DATE]
+        }
         if (runTestTask) {
             def testTaskName = 'test' + taskName.capitalize()
             result = gradle.withArguments(gradleArgs + [testTaskName]).build()
@@ -93,6 +115,16 @@ class ComponentPluginFunctionalTest {
 
     @Test(groups = 'custom', dataProvider = 'taskNames')
     void customBuildTestTasks(String taskName, boolean runTestTask) {
+        runGradleWithBuildFileAndTaskAndOptionalTestTask(taskName, runTestTask)
+    }
+
+    @Test(groups = 'default-configuration-cache', dataProvider = 'taskNames')
+    void defaultBuildTestTasksWithConfigurationCache(String taskName, boolean runTestTask) {
+        runGradleWithBuildFileAndTaskAndOptionalTestTask(taskName, runTestTask)
+    }
+
+    @Test(groups = 'custom-configuration-cache', dataProvider = 'taskNames')
+    void customBuildTestTasksWithConfigurationCache(String taskName, boolean runTestTask) {
         runGradleWithBuildFileAndTaskAndOptionalTestTask(taskName, runTestTask)
     }
 
