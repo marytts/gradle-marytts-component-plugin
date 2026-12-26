@@ -1,79 +1,48 @@
 package de.dfki.mary
 
 import org.gradle.api.InvalidUserDataException
-import org.gradle.api.Project
+import org.gradle.api.file.ProjectLayout
+import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
 import org.yaml.snakeyaml.Yaml
 
-class ComponentData {
+import javax.inject.Inject
 
-    Project project
+abstract class ComponentData {
 
-    Property<String> name
+    @Inject
+    abstract ObjectFactory getObjects()
 
-    Property<String> packageName
+    @Inject
+    abstract ProjectLayout getLayout()
 
-    MapProperty<String, Object> config
+    final Property<String> name = objects.property(String)
+            .convention('MyComponent')
 
-    Property<String> configBaseClass
+    final Property<String> packageName = objects.property(String)
+            .convention('mypackage')
 
-    ComponentData(Project project) {
-        this.project = project
-        name = project.objects.property(String)
-        packageName = project.objects.property(String)
-        config = project.objects.mapProperty(String, Object)
-        configBaseClass = project.objects.property(String)
-    }
+    final Provider<String> packagePath = packageName.map { it.replaceAll('\\.', '/') }
 
-    String getName() {
-        this.name.getOrElse('MyComponent')
-    }
+    final MapProperty<String, Object> config = objects.mapProperty(String, Object)
 
-    void setName(String name) {
-        this.name.set(name)
-    }
-
-    String getPackageName() {
-        this.packageName.getOrElse('mypackage')
-    }
-
-    void setPackageName(String packageName) {
-        this.packageName.set(packageName)
-    }
-
-    String getPackagePath() {
-        getPackageName().replaceAll('\\.', '/')
-    }
-
-    Map getConfig() {
-        this.config.getOrElse([:])
-    }
-
-    void setConfig(Map config) {
-        this.config.set(config)
-    }
-
-    String getConfigBaseClass() {
-        this.configBaseClass.getOrElse('MaryConfig')
-    }
-
-    void setConfigBaseClass(String configBaseClass) {
-        this.configBaseClass.set(configBaseClass)
-    }
+    final Property<String> configBaseClass = objects.property(String)
+            .convention('MaryConfig')
 
     void config(args) {
         switch (args.getClass()) {
             case Map:
-                def config = new ConfigObject()
+                def configObject = new ConfigObject()
                 def configFile
                 try {
-                    configFile = project.file(args.from)
+                    configFile = layout.files(args.from).singleFile
                 } catch (ex) {
                     throw new InvalidUserDataException("Must supply a 'from:' argument with a readable YAML file", ex)
                 }
-                config << new Yaml().load(configFile.newReader('UTF-8'))
-                setConfig config.flatten()
+                configObject << new Yaml().load(configFile.newReader('UTF-8'))
+                config.set configObject.flatten()
                 break
             default:
                 throw new InvalidUserDataException("Could not load component configurations from marytts.component.config")

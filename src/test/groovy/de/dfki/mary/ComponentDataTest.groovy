@@ -11,47 +11,47 @@ class ComponentDataTest {
     @BeforeMethod
     void setUp() {
         def project = ProjectBuilder.builder().build()
-        this.componentData = new ComponentData(project)
+        this.componentData = project.objects.newInstance(ComponentData)
     }
 
     @Test
     void 'Given name, When defaults are used, Then value is correct'() {
-        assert componentData.name == 'MyComponent'
+        assert componentData.name.get() == 'MyComponent'
     }
 
     @Test
     void 'Given name, When customized, Then value is correct'() {
         def name = 'CustomComponent'
         componentData.name = name
-        assert componentData.name == name
+        assert componentData.name.get() == name
     }
 
     @Test
     void 'Given packageName, When defaults are used, Then value is correct'() {
-        assert componentData.packageName == 'mypackage'
+        assert componentData.packageName.get() == 'mypackage'
     }
 
     @Test
     void 'Given packageName, When customized, Then value is correct'() {
         def packageName = 'my.custom.package'
         componentData.packageName = packageName
-        assert componentData.packageName == packageName
+        assert componentData.packageName.get() == packageName
     }
 
     @Test
     void 'Given packagePath, When defaults are used, Then value is correct'() {
-        assert componentData.packagePath == 'mypackage'
+        assert componentData.packagePath.get() == 'mypackage'
     }
 
     @Test
     void 'Given packagePath, When custom packageName is set, Then value is correct'() {
         componentData.packageName = 'my.custom.package'
-        assert componentData.packagePath == 'my/custom/package'
+        assert componentData.packagePath.get() == 'my/custom/package'
     }
 
     @Test
     void 'Given config, When defaults are used, Then value is correct'() {
-        assert componentData.config == [:]
+        assert componentData.config.get() == [:]
     }
 
     @Test
@@ -63,18 +63,18 @@ class ComponentDataTest {
                 'foo.fnord': 'jar:/path/to/the/fnord'
         ]
         componentData.config = config
-        assert componentData.config == config
+        assert componentData.config.get() == config
     }
 
     @Test
     void 'Given configBaseClass, When defaults are used, Then value is correct'() {
-        assert componentData.configBaseClass == 'MaryConfig'
+        assert componentData.configBaseClass.get() == 'MaryConfig'
     }
 
     @Test
     void 'Given configBaseClass, When customized, Then value is correct'() {
         def configBaseClass = 'MyCustomConfigClass'
         componentData.configBaseClass = configBaseClass
-        assert componentData.configBaseClass == configBaseClass
+        assert componentData.configBaseClass.get() == configBaseClass
     }
 }

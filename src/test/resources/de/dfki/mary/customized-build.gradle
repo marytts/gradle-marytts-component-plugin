@@ -28,7 +28,7 @@ task testConfig {
                 'foo.qux'  : ['quux', 'quuux'],
                 'foo.fnord': 'jar:/path/to/the/fnord'
         ]
-        def actual = marytts.component.config
+        def actual = marytts.component.config.get()
         assert expected == actual
     }
 }

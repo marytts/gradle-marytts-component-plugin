@@ -4,8 +4,16 @@ Gradle MaryTTS Component Plugin
 [Unreleased]
 ------------
 
+### Fixed
+
+- Setting `marytts.version` had no effect on the `marytts-runtime` dependency
+
 ### Changed
 
+- **Breaking:** `marytts.version` and `marytts.component.*` now use the Gradle Provider API.
+  Assignments in the DSL are unaffected, but reading a value now requires `.get()`, e.g., `marytts.component.name.get()`.
+
+  Note that string interpolation such as `"${marytts.component.name}"` does not fail, but silently yields `property 'name'`, which would cause downstream errors.
 - [all changes since v0.3.4]
 
 [v0.3.4] - 2026-12-23

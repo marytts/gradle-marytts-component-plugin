@@ -13,6 +13,6 @@ apply from: 'test-tasks.gradle'
 
 task testConfig {
     doLast {
-        assert marytts.component.config == [:]
+        assert marytts.component.config.get() == [:]
     }
 }

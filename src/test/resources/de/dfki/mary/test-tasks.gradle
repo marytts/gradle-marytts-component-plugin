@@ -7,8 +7,8 @@ task testPlugins {
 
 task testExtension {
     doLast {
-        assert marytts.component.name == componentName
-        assert marytts.component.packageName == componentPackageName
+        assert marytts.component.name.get() == componentName
+        assert marytts.component.packageName.get() == componentPackageName
     }
 }
 
