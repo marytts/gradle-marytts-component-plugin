@@ -11,8 +11,10 @@ ext {
 
 apply from: 'test-tasks.gradle'
 
-task testConfig {
+tasks.register('testConfig') {
+    def expected = [:]
+    def actual = marytts.component.config.get()
     doLast {
-        assert marytts.component.config.get() == [:]
+        assert expected == actual
     }
 }
