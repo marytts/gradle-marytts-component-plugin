@@ -23,6 +23,14 @@ class ComponentPlugin implements Plugin<Project> {
 
         def maryttsExtension = project.extensions.create('marytts', MaryttsExtension)
         def component = maryttsExtension.component
+        def templateProperties = project.provider {
+            [
+                    componentName           : component.name.get(),
+                    componentPackageName    : component.packageName.get(),
+                    componentConfigBaseClass: component.configBaseClass.get(),
+                    componentConfig         : component.config.get()
+            ]
+        }
 
         project.repositories {
             mavenCentral()
@@ -91,7 +99,7 @@ class ComponentPlugin implements Plugin<Project> {
                     file.name = "${component.name.get()}Config.java"
                 file.path = "${component.packagePath.get()}/$file.name"
             }
-            expand project.properties
+            expand templateProperties.get()
         }
 
         def generateTestSourceTask = project.tasks.register('generateTestSource', Copy) {
@@ -103,7 +111,7 @@ class ComponentPlugin implements Plugin<Project> {
                     file.name = "${component.name.get()}ConfigTest.groovy"
                 file.path = "${component.packagePath.get()}/$file.name"
             }
-            expand project.properties
+            expand templateProperties.get()
         }
 
         def generateIntegrationTestSourceTask = project.tasks.register('generateIntegrationTestSource', Copy) {
@@ -115,7 +123,7 @@ class ComponentPlugin implements Plugin<Project> {
                     file.name = "Load${component.name.get()}IT.groovy"
                 file.path = "${component.packagePath.get()}/$file.name"
             }
-            expand project.properties
+            expand templateProperties.get()
         }
 
         project.tasks.register('generateConfig', GenerateConfig) {

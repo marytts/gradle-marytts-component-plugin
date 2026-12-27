@@ -1,15 +1,15 @@
-package ${project.marytts.component.packageName.get()}
+package $componentPackageName
 
 import marytts.config.*
 import org.testng.annotations.*
 
-class ${project.marytts.component.name.get()}ConfigTest {
+class ${componentName}ConfigTest {
 
-    ${project.marytts.component.name.get()}Config config
+    ${componentName}Config config
 
     @BeforeMethod
     void setup() {
-        config = new ${project.marytts.component.name.get()}Config()
+        config = new ${componentName}Config()
     }
 
     @Test
@@ -19,12 +19,12 @@ class ${project.marytts.component.name.get()}ConfigTest {
 
     @Test
     public void testConfigBaseClass() {
-        assert config instanceof ${project.marytts.component.configBaseClass.get()}
+        assert config instanceof $componentConfigBaseClass
     }
 
     @Test
     public void canGetProperties() {
-${project.marytts.component.config.get().collect { key, value ->
+${componentConfig.collect { key, value ->
     if (value instanceof List)
         "        assert config.properties.'$key" + ".list'.tokenize().containsAll(" + value.inspect() + ")"
     else

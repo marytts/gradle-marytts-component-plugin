@@ -11,6 +11,7 @@ Gradle MaryTTS Component Plugin
 ### Fixed
 
 - Setting `marytts.version` had no effect on the `marytts-runtime` dependency
+- Compatibility with Gradle configuration cache
 
 ### Changed
 
