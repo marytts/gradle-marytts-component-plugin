@@ -125,5 +125,6 @@ publishing {
 }
 
 tasks.withType(Sign).configureEach {
-    onlyIf { isReleaseVersion }
+    def isRelease = isReleaseVersion
+    onlyIf { isRelease }
 }
