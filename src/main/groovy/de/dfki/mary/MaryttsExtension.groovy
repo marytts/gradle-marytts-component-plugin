@@ -1,29 +1,22 @@
 package de.dfki.mary
 
 import org.gradle.api.Action
-import org.gradle.api.Project
+import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.Property
 
-class MaryttsExtension {
+import javax.inject.Inject
 
-    ComponentData component
+abstract class MaryttsExtension {
 
-    Property<String> version
+    @Inject
+    abstract ObjectFactory getObjects()
 
-    MaryttsExtension(Project project) {
-        component = new ComponentData(project)
-        this.version = project.objects.property(String)
-    }
+    final ComponentData component = objects.newInstance(ComponentData)
+
+    final Property<String> version = objects.property(String)
+            .convention('5.2.1')
 
     void component(Action<? super ComponentData> action) {
         action.execute component
-    }
-
-    String getVersion() {
-        this.version.getOrElse()
-    }
-
-    void setVersion(String version) {
-        this.version.set(version)
     }
 }

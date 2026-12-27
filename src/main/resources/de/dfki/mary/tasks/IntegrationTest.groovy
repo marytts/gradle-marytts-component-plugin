@@ -1,11 +1,11 @@
-package $project.marytts.component.packageName
+package $componentPackageName
 
 import marytts.server.MaryProperties
 import marytts.util.MaryRuntimeUtils
 
 import org.testng.annotations.*
 
-class Load${project.marytts.component.name}IT {
+class Load${componentName}IT {
 
     @BeforeMethod
     void setup() {
@@ -15,7 +15,7 @@ class Load${project.marytts.component.name}IT {
     @DataProvider
     Object[][] properties() {
         [
-${project.marytts.component.config.collect { key, value ->
+${componentConfig.collect { key, value ->
     if (value instanceof List)
         "            ['$key" + ".list', " + value.inspect() + "]"
     else

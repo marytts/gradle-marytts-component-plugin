@@ -20,20 +20,21 @@ marytts {
 
 apply from: 'test-tasks.gradle'
 
-task testConfig {
+tasks.register('testConfig') {
+    def expected = [
+            locale     : 'xy',
+            'foo.bar'  : 'foo baz',
+            'foo.qux'  : ['quux', 'quuux'],
+            'foo.fnord': 'jar:/path/to/the/fnord'
+    ]
+    def actual = marytts.component.config.get()
     doLast {
-        def expected = [
-                locale     : 'xy',
-                'foo.bar'  : 'foo baz',
-                'foo.qux'  : ['quux', 'quuux'],
-                'foo.fnord': 'jar:/path/to/the/fnord'
-        ]
-        def actual = marytts.component.config
         assert expected == actual
     }
 }
 
-testGenerateConfig {
+tasks.named('testGenerateConfig') {
+    def generatedFile = tasks.named('generateConfig').flatMap { it.destFile }
     doLast {
         def expected = '''locale = xy
                          |foo.bar = foo baz
@@ -42,7 +43,7 @@ testGenerateConfig {
                          |    quuux
                          |foo.fnord = jar:/path/to/the/fnord
                          |'''.stripMargin()
-        def actual = generateConfig.destFile.get().asFile.text
+        def actual = generatedFile.get().asFile.text
         assert expected == actual
     }
 }

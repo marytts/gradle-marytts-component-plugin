@@ -22,6 +22,11 @@ gradlePlugin {
             displayName = 'Gradle MaryTTS Component Plugin'
             description = project.description
             tags.set(['marytts', 'text-to-speech', 'tts', 'speech-synthesis'])
+            compatibility {
+                features {
+                    configurationCache = true
+                }
+            }
         }
     }
 }
@@ -125,5 +130,6 @@ publishing {
 }
 
 tasks.withType(Sign).configureEach {
-    onlyIf { isReleaseVersion }
+    def isRelease = isReleaseVersion
+    onlyIf { isRelease }
 }

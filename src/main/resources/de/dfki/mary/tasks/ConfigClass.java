@@ -1,11 +1,11 @@
-package $project.marytts.component.packageName;
+package $componentPackageName;
 
-import marytts.config.$project.marytts.component.configBaseClass;
+import marytts.config.$componentConfigBaseClass;
 import marytts.exceptions.MaryConfigurationException;
 
-public class ${project.marytts.component.name}Config extends $project.marytts.component.configBaseClass {
+public class ${componentName}Config extends $componentConfigBaseClass {
 
-    public ${project.marytts.component.name}Config() throws MaryConfigurationException {
-        super(${project.marytts.component.name}Config.class.getResourceAsStream("${project.marytts.component.name.toLowerCase()}.config"));
+    public ${componentName}Config() throws MaryConfigurationException {
+        super(${componentName}Config.class.getResourceAsStream("${componentName.toLowerCase()}.config"));
     }
 }

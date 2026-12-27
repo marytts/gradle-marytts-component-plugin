@@ -21,9 +21,15 @@ class ComponentPlugin implements Plugin<Project> {
 
         project.java.sourceCompatibility = JavaVersion.VERSION_1_8
 
-        def maryttsExtension = project.extensions.create('marytts', MaryttsExtension, project)
-        project.marytts {
-            version = "5.2.1"
+        def maryttsExtension = project.extensions.create('marytts', MaryttsExtension)
+        def component = maryttsExtension.component
+        def templateProperties = project.provider {
+            [
+                    componentName           : component.name.get(),
+                    componentPackageName    : component.packageName.get(),
+                    componentConfigBaseClass: component.configBaseClass.get(),
+                    componentConfig         : component.config.get()
+            ]
         }
 
         project.repositories {
@@ -45,10 +51,10 @@ class ComponentPlugin implements Plugin<Project> {
         }
 
         project.dependencies {
-            api group: 'de.dfki.mary', name: 'marytts-runtime', version: maryttsExtension.version, {
-                exclude group: '*', module: 'groovy-all'
-                exclude group: 'com.twmacinta', module: 'fast-md5'
-                exclude group: 'gov.nist.math', module: 'Jampack'
+            addProvider 'api', maryttsExtension.version.map { "de.dfki.mary:marytts-runtime:$it" }, { dependency ->
+                dependency.exclude group: '*', module: 'groovy-all'
+                dependency.exclude group: 'com.twmacinta', module: 'fast-md5'
+                dependency.exclude group: 'gov.nist.math', module: 'Jampack'
             }
             testImplementation localGroovy()
             testImplementation group: 'org.testng', name: 'testng', version: '7.5.1'
@@ -61,8 +67,8 @@ class ComponentPlugin implements Plugin<Project> {
 
         project.tasks.register('generateServiceLoader', GenerateServiceLoader) {
             group = 'MaryTTS Component'
-            componentName = maryttsExtension.component.name
-            componentPackageName = maryttsExtension.component.packageName
+            componentName.set component.name
+            componentPackageName.set component.packageName
             destFile.set project.layout.buildDirectory.file('serviceLoader.txt')
         }
 
@@ -90,10 +96,10 @@ class ComponentPlugin implements Plugin<Project> {
             from unpackSourceTemplatesTask
             eachFile { file ->
                 if (file.name == 'ConfigClass.java')
-                    file.name = "${maryttsExtension.component.name}Config.java"
-                file.path = "$maryttsExtension.component.packagePath/$file.name"
+                    file.name = "${component.name.get()}Config.java"
+                file.path = "${component.packagePath.get()}/$file.name"
             }
-            expand project.properties
+            expand templateProperties.get()
         }
 
         def generateTestSourceTask = project.tasks.register('generateTestSource', Copy) {
@@ -102,10 +108,10 @@ class ComponentPlugin implements Plugin<Project> {
             from unpackTestSourceTemplatesTask
             eachFile { file ->
                 if (file.name == 'ConfigTest.groovy')
-                    file.name = "${maryttsExtension.component.name}ConfigTest.groovy"
-                file.path = "$maryttsExtension.component.packagePath/$file.name"
+                    file.name = "${component.name.get()}ConfigTest.groovy"
+                file.path = "${component.packagePath.get()}/$file.name"
             }
-            expand project.properties
+            expand templateProperties.get()
         }
 
         def generateIntegrationTestSourceTask = project.tasks.register('generateIntegrationTestSource', Copy) {
@@ -114,16 +120,16 @@ class ComponentPlugin implements Plugin<Project> {
             from unpackIntegrationTestSourceTemplatesTask
             eachFile { file ->
                 if (file.name == 'IntegrationTest.groovy')
-                    file.name = "Load${maryttsExtension.component.name}IT.groovy"
-                file.path = "$maryttsExtension.component.packagePath/$file.name"
+                    file.name = "Load${component.name.get()}IT.groovy"
+                file.path = "${component.packagePath.get()}/$file.name"
             }
-            expand project.properties
+            expand templateProperties.get()
         }
 
         project.tasks.register('generateConfig', GenerateConfig) {
             group = 'MaryTTS Component'
-            config.set project.provider {
-                maryttsExtension.component.config.collectEntries { key, value ->
+            config.set component.config.map {
+                it.collectEntries { key, value ->
                     [key.toString(), value instanceof List ? value*.toString() : value.toString()]
                 }
             }
@@ -142,7 +148,7 @@ class ComponentPlugin implements Plugin<Project> {
             }
             from project.tasks.named('generateConfig'), {
                 rename {
-                    "$maryttsExtension.component.packagePath/${maryttsExtension.component.name.toLowerCase()}.config"
+                    "${component.packagePath.get()}/${component.name.get().toLowerCase()}.config"
                 }
             }
         }

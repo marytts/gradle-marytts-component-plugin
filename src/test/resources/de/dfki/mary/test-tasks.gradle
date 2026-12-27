@@ -1,110 +1,149 @@
-task testPlugins {
+tasks.register('testPlugins') {
+    def hasComponentPlugin = pluginManager.hasPlugin('de.dfki.mary.component')
+    def hasGroovyPlugin = pluginManager.hasPlugin('groovy')
     doLast {
-        assert pluginManager.hasPlugin('de.dfki.mary.component')
-        assert pluginManager.hasPlugin('groovy')
+        assert hasComponentPlugin
+        assert hasGroovyPlugin
     }
 }
 
-task testExtension {
+tasks.register('testExtension') {
+    def expectedName = componentName
+    def actualName = marytts.component.name.get()
+    def expectedPackageName = componentPackageName
+    def actualPackageName = marytts.component.packageName.get()
     doLast {
-        assert marytts.component.name == componentName
-        assert marytts.component.packageName == componentPackageName
+        assert expectedName == actualName
+        assert expectedPackageName == actualPackageName
     }
 }
 
-task testGenerateServiceLoader {
-    dependsOn generateServiceLoader
+tasks.register('testGenerateServiceLoader') {
+    dependsOn tasks.named('generateServiceLoader')
+    def serviceLoaderFile = layout.buildDirectory.file('serviceLoader.txt')
+    def expected = "${componentPackageName}.${componentName}Config"
     doLast {
-        assert file("$buildDir/serviceLoader.txt").exists()
-        assert file("$buildDir/serviceLoader.txt").text == "${componentPackageName}.${componentName}Config"
+        def serviceLoaderFileExists = serviceLoaderFile.get().asFile.exists()
+        assert serviceLoaderFileExists
+        def actual = serviceLoaderFile.get().asFile.text
+        assert expected == actual
     }
 }
 
-task testUnpackSourceTemplates {
-    dependsOn unpackSourceTemplates
+tasks.register('testUnpackSourceTemplates') {
+    dependsOn tasks.named('unpackSourceTemplates')
+    def unpackedFile = layout.buildDirectory.file('unpackedSrcTemplates/ConfigClass.java')
     doLast {
-        assert file("$buildDir/unpackedSrcTemplates/ConfigClass.java").exists()
+        def unpackedFileExists = unpackedFile.get().asFile.exists()
+        assert unpackedFileExists
     }
 }
 
-task testUnpackTestSourceTemplates {
-    dependsOn unpackTestSourceTemplates
+tasks.register('testUnpackTestSourceTemplates') {
+    dependsOn tasks.named('unpackTestSourceTemplates')
+    def unpackedFile = layout.buildDirectory.file('unpackedTestSrcTemplates/ConfigTest.groovy')
     doLast {
-        assert file("$buildDir/unpackedTestSrcTemplates/ConfigTest.groovy").exists()
+        def unpackedFileExists = unpackedFile.get().asFile.exists()
+        assert unpackedFileExists
     }
 }
 
-task testUnpackIntegrationTestSourceTemplates {
-    dependsOn unpackIntegrationTestSourceTemplates
+tasks.register('testUnpackIntegrationTestSourceTemplates') {
+    dependsOn tasks.named('unpackIntegrationTestSourceTemplates')
+    def unpackedFile = layout.buildDirectory.file('unpackedIntegrationTestSrcTemplates/IntegrationTest.groovy')
     doLast {
-        assert file("$buildDir/unpackedIntegrationTestSrcTemplates/IntegrationTest.groovy").exists()
+        def unpackedFileExists = unpackedFile.get().asFile.exists()
+        assert unpackedFileExists
     }
 }
 
-task testGenerateSource {
-    dependsOn generateSource
+tasks.register('testGenerateSource') {
+    dependsOn tasks.named('generateSource')
+    def generatedFile = layout.buildDirectory.file("generatedSrc/$componentPackagePath/${componentName}Config.java")
+    def expectedFile = file("${componentName}Config.java")
+    def sourceSetFiles = sourceSets.main.allSource
     doLast {
-        def generatedFile = file("$buildDir/generatedSrc/$componentPackagePath/${componentName}Config.java")
-        assert java.sourceSets.main.allSource.contains(generatedFile)
-        def expected = file(generatedFile.name).text
-        def actual = generatedFile.text
-        assert actual == expected
+        def generatedFileInSourceSet = sourceSetFiles.contains(generatedFile.get().asFile)
+        assert generatedFileInSourceSet
+        def expected = expectedFile.text
+        def actual = generatedFile.get().asFile.text
+        assert expected == actual
     }
 }
 
-task testGenerateTestSource {
-    dependsOn generateTestSource
+tasks.register('testGenerateTestSource') {
+    dependsOn tasks.named('generateTestSource')
+    def generatedFile = layout.buildDirectory.file("generatedTestSrc/$componentPackagePath/${componentName}ConfigTest.groovy")
+    def expectedFile = file("${componentName}ConfigTest.groovy")
+    def sourceSetFiles = sourceSets.test.allSource
     doLast {
-        def generatedFile = file("$buildDir/generatedTestSrc/$componentPackagePath/${componentName}ConfigTest.groovy")
-        assert java.sourceSets.test.allSource.contains(generatedFile)
-        def expected = file(generatedFile.name).text
-        def actual = generatedFile.text
-        assert actual == expected
+        def generatedFileInSourceSet = sourceSetFiles.contains(generatedFile.get().asFile)
+        assert generatedFileInSourceSet
+        def expected = expectedFile.text
+        def actual = generatedFile.get().asFile.text
+        assert expected == actual
     }
 }
 
-task testGenerateIntegrationTestSource {
-    dependsOn generateIntegrationTestSource
+tasks.register('testGenerateIntegrationTestSource') {
+    dependsOn tasks.named('generateIntegrationTestSource')
+    def generatedFile = layout.buildDirectory.file("generatedIntegrationTestSrc/$componentPackagePath/Load${componentName}IT.groovy")
+    def expectedFile = file("Load${componentName}IT.groovy")
+    def sourceSetFiles = sourceSets.integrationTest.allSource
     doLast {
-        def generatedFile = file("$buildDir/generatedIntegrationTestSrc/$componentPackagePath/Load${componentName}IT.groovy")
-        assert java.sourceSets.integrationTest.allSource.contains(generatedFile)
-        def expected = file(generatedFile.name).text
-        def actual = generatedFile.text
-        assert actual == expected
+        def generatedFileInSourceSet = sourceSetFiles.contains(generatedFile.get().asFile)
+        assert generatedFileInSourceSet
+        def expected = expectedFile.text
+        def actual = generatedFile.get().asFile.text
+        assert expected == actual
     }
 }
 
-task testGenerateConfig {
-    dependsOn generateConfig
+tasks.register('testGenerateConfig') {
+    dependsOn tasks.named('generateConfig')
+    def generatedFile = layout.buildDirectory.file('generated.config')
     doLast {
-        assert file("$buildDir/generated.config").exists()
+        def generatedFileExists = generatedFile.get().asFile.exists()
+        assert generatedFileExists
     }
 }
 
-task testProcessResources {
-    dependsOn processResources
+tasks.register('testProcessResources') {
+    dependsOn tasks.named('processResources')
+    def resourceFiles = fileTree(sourceSets.main.output.resourcesDir)
+    def expectedFile = layout.buildDirectory.file("resources/main/$componentPackagePath/$configFileName")
     doLast {
-        assert fileTree(java.sourceSets.main.output.resourcesDir).contains(file("$buildDir/resources/main/$componentPackagePath/$configFileName"))
+        def configFileInResources = resourceFiles.contains(expectedFile.get().asFile)
+        assert configFileInResources
     }
 }
 
-task testCompileJava {
-    dependsOn compileJava
+tasks.register('testCompileJava') {
+    dependsOn tasks.named('compileJava')
+    def classFiles = fileTree(sourceSets.main.java.classesDirectory)
+    def expectedFile = layout.buildDirectory.file("classes/java/main/$componentPackagePath/${componentName}Config.class")
     doLast {
-        assert fileTree(java.sourceSets.main.java.classesDirectory).contains(file("$buildDir/classes/java/main/$componentPackagePath/${componentName}Config.class"))
+        def configClassCompiled = classFiles.contains(expectedFile.get().asFile)
+        assert configClassCompiled
     }
 }
 
-task testCompileTestGroovy {
-    dependsOn compileTestGroovy
+tasks.register('testCompileTestGroovy') {
+    dependsOn tasks.named('compileTestGroovy')
+    def classFiles = fileTree(sourceSets.test.groovy.classesDirectory)
+    def expectedFile = layout.buildDirectory.file("classes/groovy/test/$componentPackagePath/${componentName}ConfigTest.class")
     doLast {
-        assert fileTree(java.sourceSets.test.groovy.classesDirectory).contains(file("$buildDir/classes/groovy/test/$componentPackagePath/${componentName}ConfigTest.class"))
+        def configTestClassCompiled = classFiles.contains(expectedFile.get().asFile)
+        assert configTestClassCompiled
     }
 }
 
-task testCheck {
-    dependsOn check
+tasks.register('testCheck') {
+    dependsOn tasks.named('check')
+    def testReportIndexHtmlFiles = fileTree(java.testReportDir).include('**/index.html')
     doLast {
-        assert fileTree(java.testReportDir).include('**/index.html').files.size() == 3
+        def expected = 3
+        def actual = testReportIndexHtmlFiles.files.size()
+        assert expected == actual
     }
 }

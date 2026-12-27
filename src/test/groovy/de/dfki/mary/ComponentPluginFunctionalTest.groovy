@@ -1,9 +1,6 @@
 package de.dfki.mary
 
-import org.gradle.api.JavaVersion
 import org.gradle.testkit.runner.GradleRunner
-import org.gradle.testkit.runner.UnexpectedBuildFailure
-import org.testng.SkipException
 import org.testng.annotations.BeforeGroups
 import org.testng.annotations.DataProvider
 import org.testng.annotations.Test
@@ -15,10 +12,13 @@ class ComponentPluginFunctionalTest {
 
     GradleRunner gradle
 
+    boolean configurationCache
+
     void setupGradleAndProjectDir(boolean createCustomFiles, String buildScriptResourceName, String... resourceNames) {
         def projectDir = File.createTempDir()
         new File(projectDir, 'settings.gradle').createNewFile()
         gradle = GradleRunner.create().withProjectDir(projectDir).withPluginClasspath().forwardOutput()
+        configurationCache = false
         new File(projectDir, 'build.gradle').withWriter {
             it << this.class.getResourceAsStream(buildScriptResourceName)
         }
@@ -46,10 +46,22 @@ class ComponentPluginFunctionalTest {
                 'HelloConfig.java', 'HelloConfigTest.groovy', 'LoadHelloIT.groovy')
     }
 
-    @BeforeGroups(groups = 'custom-legacy-gradle')
-    void setupCustomLegacyGradle() {
+    @BeforeGroups(groups = 'custom-minimum-gradle')
+    void setupCustomMinimumGradle() {
         setupCustom()
-        gradle = gradle.withGradleVersion('5.1')
+        gradle = gradle.withGradleVersion('7.4.2')
+    }
+
+    @BeforeGroups(groups = 'default-configuration-cache')
+    void setupDefaultConfigurationCache() {
+        setupDefault()
+        configurationCache = true
+    }
+
+    @BeforeGroups(groups = 'custom-configuration-cache')
+    void setupCustomConfigurationCache() {
+        setupCustom()
+        configurationCache = true
     }
 
     @DataProvider
@@ -79,8 +91,15 @@ class ComponentPluginFunctionalTest {
 
     void runGradleWithBuildFileAndTaskAndOptionalTestTask(String taskName, boolean runTestTask) {
         def gradleArgs = ['--warning-mode', 'all']
+        if (configurationCache)
+            gradleArgs += '--configuration-cache'
         def result = gradle.withArguments(gradleArgs + [taskName]).build()
         assert result.task(":$taskName").outcome in [SUCCESS, UP_TO_DATE]
+        if (configurationCache) {
+            result = gradle.withArguments(gradleArgs + [taskName]).build()
+            assert result.output.contains('Reusing configuration cache.')
+            assert result.task(":$taskName").outcome in [SUCCESS, UP_TO_DATE]
+        }
         if (runTestTask) {
             def testTaskName = 'test' + taskName.capitalize()
             result = gradle.withArguments(gradleArgs + [testTaskName]).build()
@@ -99,15 +118,18 @@ class ComponentPluginFunctionalTest {
         runGradleWithBuildFileAndTaskAndOptionalTestTask(taskName, runTestTask)
     }
 
-    @Test(groups = 'custom-legacy-gradle', dataProvider = 'taskNames', expectedExceptions = UnexpectedBuildFailure.class)
-    void customLegacyGradleBuildTestTasks(String taskName, boolean runTestTask) {
-        try {
-            runGradleWithBuildFileAndTaskAndOptionalTestTask(taskName, runTestTask)
-        } catch (all) {
-            if (JavaVersion.current() > JavaVersion.VERSION_12)
-                throw new SkipException(all.message)
-            else
-                throw all
-        }
+    @Test(groups = 'default-configuration-cache', dataProvider = 'taskNames')
+    void defaultBuildTestTasksWithConfigurationCache(String taskName, boolean runTestTask) {
+        runGradleWithBuildFileAndTaskAndOptionalTestTask(taskName, runTestTask)
+    }
+
+    @Test(groups = 'custom-configuration-cache', dataProvider = 'taskNames')
+    void customBuildTestTasksWithConfigurationCache(String taskName, boolean runTestTask) {
+        runGradleWithBuildFileAndTaskAndOptionalTestTask(taskName, runTestTask)
+    }
+
+    @Test(groups = 'custom-minimum-gradle', dataProvider = 'taskNames')
+    void customMinimumGradleBuildTestTasks(String taskName, boolean runTestTask) {
+        runGradleWithBuildFileAndTaskAndOptionalTestTask(taskName, runTestTask)
     }
 }
